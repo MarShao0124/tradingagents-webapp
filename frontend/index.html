@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TradingAgents WebApp MVP</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>TradingAgents WebApp MVP</h1>
+
+    <section class="card">
+      <h2>Run Configuration</h2>
+      <form id="runForm">
+        <div class="grid">
+          <label>Symbol <input name="symbol" value="NVDA" /></label>
+          <label>Trade Date <input name="trade_date" value="2026-01-15" /></label>
+          <label>Timeframe
+            <select name="timeframe">
+              <option>1d</option><option>1h</option><option>15m</option>
+            </select>
+          </label>
+          <label>Risk
+            <select name="risk_level">
+              <option>conservative</option><option selected>balanced</option><option>aggressive</option>
+            </select>
+          </label>
+          <label>Research Depth <input name="research_depth" type="number" min="1" max="5" value="1" /></label>
+          <label>LLM Provider <input name="llm_provider" value="openai" /></label>
+          <label>Deep Model <input name="deep_model" value="gpt-5.2" /></label>
+          <label>Quick Model <input name="quick_model" value="gpt-5-mini" /></label>
+          <label>Mock Mode
+            <select name="mock_mode">
+              <option value="true" selected>true</option>
+              <option value="false">false</option>
+            </select>
+          </label>
+        </div>
+        <label>Analysts (comma-separated)
+          <input name="analysts" value="market,social,news,fundamentals" />
+        </label>
+        <button type="submit">Start Run</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Status</h2>
+      <div id="status">Idle</div>
+      <div id="progressWrap"><div id="progress"></div></div>
+    </section>
+
+    <section class="card split">
+      <div>
+        <h2>Logs</h2>
+        <pre id="logs"></pre>
+      </div>
+      <div>
+        <h2>Result</h2>
+        <pre id="result"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/main.js"></script>
+</body>
+</html>
