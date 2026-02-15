@@ -43,4 +43,5 @@ Then set `mock_mode=false` from UI.
 ## Docs
 - `docs/ARCHITECTURE_ANALYSIS.md`
 - `docs/CUSTOMIZATION_IDEAS.md`
+- `docs/DEEP_RESEARCH_ALPHA_SIGNALS.md`
 - `docs/DEV_CYCLE.md`
