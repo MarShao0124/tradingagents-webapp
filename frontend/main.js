@@ -3,11 +3,20 @@ const statusEl = document.getElementById('status');
 const progressEl = document.getElementById('progress');
 const logsEl = document.getElementById('logs');
 const resultEl = document.getElementById('result');
+const watchboardEl = document.getElementById('watchboard');
 
 let timer = null;
+let stream = null;
 
 function setStatus(text) { statusEl.textContent = text; }
 function setProgress(pct) { progressEl.style.width = `${pct}%`; }
+
+async function loadWatchboard() {
+  const res = await fetch('/api/watchboard');
+  if (!res.ok) return;
+  const data = await res.json();
+  watchboardEl.textContent = JSON.stringify(data, null, 2);
+}
 
 async function poll(runId) {
   const res = await fetch(`/api/run/${runId}`);
@@ -16,18 +25,35 @@ async function poll(runId) {
 
   setStatus(`${data.status} (${data.progress}%)`);
   setProgress(data.progress || 0);
-  logsEl.textContent = (data.logs || []).join('\n');
   resultEl.textContent = data.result ? JSON.stringify(data.result, null, 2) : (data.error || 'Pending...');
 
   if (data.status === 'completed' || data.status === 'failed') {
     clearInterval(timer);
     timer = null;
+    if (stream) stream.close();
+    await loadWatchboard();
   }
+}
+
+function connectStream(runId) {
+  if (stream) stream.close();
+  stream = new EventSource(`/api/run/${runId}/stream`);
+  stream.addEventListener('connected', () => {
+    logsEl.textContent += '[sse] connected\n';
+  });
+  stream.addEventListener('log', (ev) => {
+    logsEl.textContent += `${ev.data}\n`;
+    logsEl.scrollTop = logsEl.scrollHeight;
+  });
+  stream.onerror = () => {
+    if (stream) stream.close();
+  };
 }
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (timer) clearInterval(timer);
+  if (stream) stream.close();
 
   const fd = new FormData(form);
   const payload = {
@@ -58,6 +84,9 @@ form.addEventListener('submit', async (e) => {
   const runId = data.run_id;
   setStatus(`running: ${runId}`);
 
+  connectStream(runId);
   await poll(runId);
   timer = setInterval(() => poll(runId).catch(err => setStatus(err.message)), 1000);
 });
+
+loadWatchboard();
